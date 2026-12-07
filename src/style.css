@@ -1,0 +1,179 @@
+:root {
+  --kid-font: ui-rounded, 'Nunito', 'Comic Sans MS', 'Chalkboard SE', system-ui, sans-serif;
+  --bg: #0b3d6b;
+  --overlay: rgb(4 30 60 / 0.55);
+  --accent: #ffcc33;
+  --accent-shadow: #c99a12;
+  --accent-ink: #0b3d6b;
+  color-scheme: dark;
+}
+
+[data-theme='space'] {
+  --bg: #0b0a26;
+  --overlay: rgb(5 5 26 / 0.6);
+  --accent: #7ee0ff;
+  --accent-shadow: #3b8fb0;
+  --accent-ink: #1a0f45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--kid-font);
+  color: #fff;
+  /* No text selection, callouts or double-tap zoom when kids mash the screen. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#typed {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 0.2em 0.6em;
+  border-radius: 0.6em;
+  background: rgb(255 255 255 / 0.18);
+  font-size: clamp(24px, 6vmin, 56px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: pre;
+  overflow: hidden;
+  direction: rtl; /* keep the newest letters visible when the line is too long */
+  text-overflow: clip;
+  pointer-events: none;
+}
+
+#typed:empty {
+  display: none;
+}
+
+#typed span {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Above the start overlay, so a grown-up can pick the theme before pressing Play. */
+.topbar {
+  position: fixed;
+  z-index: 2;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none; /* taps between the controls still reach the canvas */
+}
+
+.topbar > * {
+  pointer-events: auto;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+#theme {
+  height: 48px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+  font: 700 20px var(--kid-font);
+  cursor: pointer;
+}
+
+#theme:hover,
+#theme:focus-visible {
+  background: rgb(255 255 255 / 0.35);
+}
+
+#theme option {
+  background: var(--bg);
+  color: #fff;
+}
+
+.controls button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.controls button:hover,
+.controls button:focus-visible {
+  background: rgb(255 255 255 / 0.35);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--overlay);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.card {
+  text-align: center;
+}
+
+.card h1 {
+  margin: 0 0 0.6em;
+  font-size: clamp(32px, 9vmin, 80px);
+}
+
+#play {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4em 1.4em;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 800 clamp(28px, 7vmin, 56px) var(--kid-font);
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--accent-shadow);
+}
+
+#play:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--accent-shadow);
+}
+
+.card p {
+  margin: 1em 0 0;
+  font-size: clamp(18px, 4vmin, 28px);
+  opacity: 0.85;
+}

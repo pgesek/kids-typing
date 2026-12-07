@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="ocean">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b3d6b" />
+    <meta name="description" content="A typing toy for kids: press keys, watch sea creatures or rockets appear." />
+    <title>Kids Typing</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Pictures that appear when you type"></canvas>
+
+    <div id="typed" aria-live="polite"></div>
+
+    <div class="topbar">
+      <select id="theme" aria-label="Theme" title="Theme"></select>
+      <div class="controls">
+        <button id="mute" type="button" aria-label="Mute sound" title="Sound on/off">🔊</button>
+        <button id="fullscreen" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+      </div>
+    </div>
+
+    <div id="start" class="overlay">
+      <div class="card">
+        <h1 id="title">🐠 Let's type! 🐟</h1>
+        <button id="play" type="button">▶ Play</button>
+        <p>or just press any key</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

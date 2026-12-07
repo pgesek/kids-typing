@@ -1,0 +1,7 @@
+aws_profile = "personal"
+
+# Defaults, change only if needed:
+# domain_name = "typing.gesek.org"
+# zone_name   = "gesek.org"
+# bucket_name = "gesek-typing-site"
+# price_class = "PriceClass_100"
