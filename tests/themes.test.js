@@ -4,6 +4,7 @@ import {
   DEFAULT_THEME,
   THEMES,
   creatureForChar,
+  creaturesFor,
   loadTheme,
   saveTheme,
   shouldMirror,
@@ -46,13 +47,15 @@ describe('THEMES', () => {
     expect(theme.sound.bend).toBeGreaterThan(0)
   })
 
+  // (The Polish animals may repeat ocean creatures: 🐬 delfin, 🦈 rekin are Paweł's picks.)
   it('themes do not share creatures', () => {
     const all = THEMES.flatMap((t) => t.creatures.map((c) => c.emoji))
     expect(new Set(all).size).toBe(all.length)
   })
 
   it.each(THEMES)('$id: every voice has a sound file', (theme) => {
-    for (const c of theme.creatures) {
+    const all = [...theme.creatures, ...Object.keys(theme.letters ?? {}).flatMap((l) => creaturesFor(theme, l))]
+    for (const c of all) {
       if (c.voice) expect(existsSync(new URL(`../src/sounds/${c.voice}.mp3`, import.meta.url))).toBe(true)
     }
   })
@@ -85,10 +88,34 @@ describe('animals theme', () => {
     expect(creatureForChar('Ą', animals).name).toBe('alligator')
   })
 
-  it('Polish uses the English animals until it has its own map', () => {
-    for (const letter of [...ALPHABET, 'Ż', 'Ł']) {
-      expect(creatureForChar(letter, animals, 'pl')).toBe(creatureForChar(letter, animals, 'en'))
+  it('Polish animals start with their letter; several per letter are picked at random', () => {
+    for (const [letter, entry] of Object.entries(animals.letters.pl)) {
+      const options = [entry].flat()
+      for (const c of options) {
+        expect(c.name?.[0].toLocaleUpperCase('pl')).toBe(letter)
+        expect(MOTIONS).toContain(c.motion)
+      }
+      // random() picks: first, last
+      expect(creatureForChar(letter, animals, 'pl', () => 0)).toBe(options[0])
+      expect(creatureForChar(letter, animals, 'pl', () => 0.999)).toBe(options.at(-1))
     }
+    expect(creatureForChar('P', animals, 'pl').name).toBe('pies')
+    expect(['kot', 'koń', 'krowa']).toContain(creatureForChar('K', animals, 'pl').name)
+  })
+
+  it('Polish letters without an animal: base letter, else one of the Polish animals', () => {
+    expect(creatureForChar('Ż', animals, 'pl').name).toBe('zebra')
+    expect(creatureForChar('Ś', animals, 'pl').name).toBe('słoń')
+    const polish = creaturesFor(animals, 'pl')
+    for (const letter of ['Ł', 'Q', 'V', 'X', 'Y']) {
+      expect(polish).toContain(creatureForChar(letter, animals, 'pl'))
+      expect(creatureForChar(letter, animals, 'pl')).toBe(creatureForChar(letter, animals, 'pl'))
+    }
+  })
+
+  it('other languages use the English animals', () => {
+    expect(creatureForChar('P', animals, 'de').name).toBe('pig')
+    expect(creaturesFor(animals, 'de')).toEqual(animals.creatures)
   })
 
   it("a language's own map wins, including its own accented letters", () => {

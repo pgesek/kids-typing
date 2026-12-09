@@ -8,20 +8,21 @@ horse neigh pitched up with a little echo.
 Public domain / CC0 (no attribution required, listed for reference)
 -------------------------------------------------------------------
 BigSoundBank.com, by Joseph Sardin, CC0 1.0 (https://bigsoundbank.com/licenses.html):
+  cow          Cow moos #3              https://bigsoundbank.com/cow-moos-3-s2383.html  (also the yak)
   bee          Bumblebee #1             https://bigsoundbank.com/bumblebee-1-s1000.html
   cat          Meow cat #3              https://bigsoundbank.com/meow-cat-3-s1891.html
   dog          Barking Dog #2           https://bigsoundbank.com/barking-dog-2-s2954.html
+  donkey       Donkey, braying #2       https://bigsoundbank.com/donkey-braying-2-s1550.html  (also the zebra)
   duck         Ducks                    https://bigsoundbank.com/ducks-s0276.html
   frog         One frog                 https://bigsoundbank.com/one-frog-s0819.html
   goat         Bleating Goat #1         https://bigsoundbank.com/bleating-goat-1-s0279.html
   horse        Horse Neighing #3        https://bigsoundbank.com/horse-neighing-3-s0863.html
+  mouse        Mouse screams            https://bigsoundbank.com/mouse-screams-s0459.html
   nightingale  Common Nightingale #2    https://bigsoundbank.com/common-nightingale-2-s3087.html
   owl          Tawny Owl #3             https://bigsoundbank.com/tawny-owl-3-s3459.html
   rooster      Rooster Song             https://bigsoundbank.com/song-of-rooster-s0283.html
   sheep        Sheep #1                 https://bigsoundbank.com/sheep-1-s2343.html
   unicorn      Neighing of a Horse #1   https://bigsoundbank.com/neighing-of-a-horse-1-s0284.html
-  yak          Cow moos #3              https://bigsoundbank.com/cow-moos-3-s2383.html
-  zebra        Donkey, braying #2       https://bigsoundbank.com/donkey-braying-2-s1550.html
 
 Wikimedia Commons:
   elephant     "Elephant voice - trumpeting" by தகவலுழவன், CC0 1.0
@@ -30,6 +31,14 @@ Wikimedia Commons:
                https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg
   wolf         "Wolf howls", U.S. Fish and Wildlife Service, public domain (US government work)
                https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+  alligator    "Alligatorbellow1", U.S. Fish and Wildlife Service, public domain
+               https://commons.wikimedia.org/wiki/File:Alligatorbellow1.ogg
+  goose        "Geese Honking (loud)", U.S. Fish and Wildlife Service, public domain
+               https://commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg
+  snake        "Rattlesnake", U.S. Fish and Wildlife Service, public domain
+               https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg
+  turkey       "Gobbler" by bod (pdsounds.org), public domain
+               https://commons.wikimedia.org/wiki/File:Gobbler.ogg
 
 Creative Commons Attribution (attribution required)
 ---------------------------------------------------
@@ -41,6 +50,9 @@ Creative Commons Attribution (attribution required)
                CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons
                https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg
                Faded and loudness-normalised.
+  bear         "Bear growl" (bear cub) by Shizhao,
+               CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons
+               https://commons.wikimedia.org/wiki/File:Bear_growl.ogg
+               Excerpt (0-2.2 s), faded and loudness-normalised.
 
-Animals without a recording (alligator, iguana, jaguar, kangaroo, tiger, vulture,
-xerus) play the game's generated sound.
+Animals without a recording play the game's generated sound.

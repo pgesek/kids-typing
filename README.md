@@ -6,20 +6,21 @@ and the letter shows up big on the screen.
 - Three themes, picked from the dropdown at the top left (remembered in the browser):
   - 🐠 **Ocean**: fish, octopus, crabs, sandy floor with seaweed; digits bring ⭐, Space makes bubbles 🫧.
   - 🚀 **Space**: rockets, UFOs, aliens, planets, an astronaut, a moon surface; digits bring 🌟, Space makes sparkles ✨.
-  - 🐶 **Animals**: every letter brings an animal whose name starts with it (A alligator, B bee, C cat, D dog...;
-    Q is the quacking duck) and most of them make their real sound (the dog barks, the cat meows). Sunny meadow;
-    digits bring paw prints 🐾, Space makes butterflies 🦋. Accented letters count as their base letter (Ż is the zebra).
-- Letters bring creatures: within a theme the same letter always brings the same one.
+  - 🐶 **Animals**: every letter brings an animal whose name starts with it in the chosen language (English:
+    A alligator, B bee, C cat, D dog..., Q is the quacking duck; Polish: A aligator, B bóbr, P pies..., where a
+    letter has several animals one is picked at random: K is kot, koń or krowa) and most of them make their real
+    sound (the dog barks, the cat meows). Sunny meadow; digits bring paw prints 🐾, Space makes butterflies 🦋.
+    Accented letters without their own animal count as their base letter (Ż is the zebra).
+- Letters bring creatures: within a theme the same letter brings the same one (or one of a few, in Polish animals).
 - English or Polish: the EN/PL picker next to the theme switches every text on the page (remembered in
-  the browser; the first visit follows the browser's language). The animals still follow the English
-  alphabet in Polish until a Polish animal list is added.
+  the browser; the first visit follows the browser's language).
 - Backspace deletes, Enter clears the line.
 - Tapping or clicking the screen also adds creatures (phones/tablets).
 - 🔊 mutes the sound (remembered in the browser); ⛶ goes full screen.
 
 Plain JavaScript with [Vite](https://vite.dev/), HTML Canvas 2D and the Web Audio API. No framework,
-no backend, no image files (creatures are emoji). Sounds are generated, except the animal voices: 19 short
-MP3s (~280 kB in total, downloaded only when the animal theme is used).
+no backend, no image files (creatures are emoji). Sounds are generated, except the animal voices: 25 short
+MP3s (~370 kB in total, downloaded only when the animal theme is used).
 
 ## Run
 
@@ -35,14 +36,14 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 ## Code
 
 - `src/themes.js`: theme data (creatures, colours, sound) and letter → creature mapping (unit-tested).
-  The animal theme has one letter map per language (`letters.en`; add `letters.pl` for Polish animals).
+  The animal theme has one letter map per language (`letters.en`, `letters.pl`; a letter can list several animals).
 - `src/i18n.js`: UI texts in English and Polish, `t(lang, key)`, language detection and storage
   (unit-tested). Static texts in `index.html` are marked with `data-i18n`, `data-i18n-label` (aria-label +
   title) and `data-i18n-title`; add a language by adding it to `LANGUAGES` and `MESSAGES`.
 - `src/scenes.js`: the scenery drawn behind the creatures, one function per theme.
 - `src/sprites.js`: movement, lifetime and limits of the creatures (pure logic, unit-tested).
 - `src/audio.js`: generated sounds, recorded animal voices (at most 3 at once) and the mute setting.
-- `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain, two
+- `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain, three
   CC BY that need the attribution) are in `public/sound-credits.txt`, linked from the start screen.
   `scripts/make-sounds.sh` downloads the originals and rebuilds the MP3s (cut, fades, -16 LUFS).
 - `src/main.js`: canvas drawing, keyboard and touch input, theme dropdown, full screen.

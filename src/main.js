@@ -10,7 +10,15 @@ import {
   updateSprites,
 } from './sprites.js'
 import { LANGUAGES, loadLanguage, saveLanguage, t } from './i18n.js'
-import { THEMES, creatureForChar, loadTheme, saveTheme, shouldMirror, themeById } from './themes.js'
+import {
+  THEMES,
+  creatureForChar,
+  creaturesFor,
+  loadTheme,
+  saveTheme,
+  shouldMirror,
+  themeById,
+} from './themes.js'
 import { VOICE_URLS } from './voices.js'
 
 const LETTER_FONT = getComputedStyle(document.documentElement).getPropertyValue('--kid-font')
@@ -204,7 +212,8 @@ function onKeyDown(e) {
 function onPointerDown(e) {
   hideStart()
   audio.unlock()
-  const creature = theme.creatures[Math.floor(Math.random() * theme.creatures.length)]
+  const pool = creaturesFor(theme, lang)
+  const creature = pool[Math.floor(Math.random() * pool.length)]
   spawn(creature, e.clientX, e.clientY)
   announce(creature, creature.emoji)
 }

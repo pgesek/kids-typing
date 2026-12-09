@@ -14,7 +14,7 @@
  *   emoji: string,
  *   titleEmoji: [string, string],
  *   creatures: Creature[],
- *   letters?: Record<string, Record<string, Creature>>,
+ *   letters?: Record<string, Record<string, Creature | Creature[]>>,
  *   digit: Creature,
  *   burst: Creature,
  *   letterFill: string,
@@ -24,7 +24,8 @@
  * }} Theme
  *   The theme's name and the start title are translated (i18n.js: 'theme.<id>', 'title');
  *   emoji/titleEmoji decorate them.
- *   letters: per language, each letter brings its own creature (en: A is for alligator...).
+ *   letters: per language, each letter brings its own creature (en: A is for alligator...),
+ *   or one of several picked at random (pl: K is kot, koń or krowa).
  *   Languages without their own map use the English one.
  */
 
@@ -90,7 +91,7 @@ const SPACE = {
 // faces: checked on Noto Color Emoji; animal heads (🐶 🐱 🦁...) look at the viewer.
 /** @type {Record<string, Creature>} */
 const ANIMALS_EN = {
-  A: { emoji: '🐊', motion: 'glide', faces: 'left', name: 'alligator' },
+  A: { emoji: '🐊', motion: 'glide', faces: 'left', name: 'alligator', voice: 'alligator' },
   B: { emoji: '🐝', motion: 'glide', faces: 'left', name: 'bee', voice: 'bee' },
   C: { emoji: '🐱', motion: 'glide', name: 'cat', voice: 'cat' },
   D: { emoji: '🐶', motion: 'glide', name: 'dog', voice: 'dog' },
@@ -114,8 +115,60 @@ const ANIMALS_EN = {
   V: { emoji: '🦅', motion: 'rise', name: 'vulture' },
   W: { emoji: '🐺', motion: 'glide', name: 'wolf', voice: 'wolf' },
   X: { emoji: '🐿️', motion: 'glide', faces: 'left', name: 'xerus' }, // an African ground squirrel
-  Y: { emoji: '🐃', motion: 'glide', faces: 'left', name: 'yak', voice: 'yak' },
-  Z: { emoji: '🦓', motion: 'glide', faces: 'left', name: 'zebra', voice: 'zebra' },
+  Y: { emoji: '🐃', motion: 'glide', faces: 'left', name: 'yak', voice: 'cow' }, // a moo: no free yak recording
+  Z: { emoji: '🦓', motion: 'glide', faces: 'left', name: 'zebra', voice: 'donkey' }, // zebras bray like donkeys
+}
+
+// Polish animals (list from Paweł). Several per letter: one is picked at random each time.
+// Letters without an animal (Ą, Ć, Ę, Ń, Ó, Ś, Ź, Ż) use their base letter (Ż -> zebra);
+// Ł, Q, V, X, Y bring a random animal from this list. There is no emu emoji: 🦤 (dodo) stands in.
+/** @type {Record<string, Creature | Creature[]>} */
+const ANIMALS_PL = {
+  A: { emoji: '🐊', motion: 'glide', faces: 'left', name: 'aligator', voice: 'alligator' },
+  B: { emoji: '🦫', motion: 'glide', faces: 'left', name: 'bóbr' },
+  C: { emoji: '🐹', motion: 'glide', name: 'chomik' },
+  D: [
+    { emoji: '🐬', motion: 'glide', faces: 'left', name: 'delfin' },
+    { emoji: '🐗', motion: 'glide', faces: 'left', name: 'dzik', voice: 'pig' },
+  ],
+  E: { emoji: '🦤', motion: 'glide', faces: 'left', name: 'emu' },
+  F: [
+    { emoji: '🦩', motion: 'glide', faces: 'left', name: 'flaming' },
+    { emoji: '🦭', motion: 'glide', faces: 'left', name: 'foka' },
+  ],
+  G: { emoji: '🪿', motion: 'glide', faces: 'left', name: 'gęś', voice: 'goose' },
+  H: { emoji: '🦛', motion: 'glide', faces: 'left', name: 'hipopotam' },
+  I: { emoji: '🦃', motion: 'glide', faces: 'left', name: 'indyk', voice: 'turkey' },
+  J: { emoji: '🦔', motion: 'glide', faces: 'left', name: 'jeż' },
+  K: [
+    { emoji: '🐱', motion: 'glide', name: 'kot', voice: 'cat' },
+    { emoji: '🐴', motion: 'glide', faces: 'left', name: 'koń', voice: 'horse' },
+    { emoji: '🐄', motion: 'glide', faces: 'left', name: 'krowa', voice: 'cow' },
+  ],
+  L: [
+    { emoji: '🦊', motion: 'glide', name: 'lis' },
+    { emoji: '🦁', motion: 'glide', name: 'lew', voice: 'lion' },
+  ],
+  M: [
+    { emoji: '🐭', motion: 'glide', name: 'mysz', voice: 'mouse' },
+    { emoji: '🐵', motion: 'glide', name: 'małpa', voice: 'monkey' },
+  ],
+  N: { emoji: '🐻', motion: 'glide', name: 'niedźwiedź', voice: 'bear' },
+  O: [
+    { emoji: '🫏', motion: 'glide', faces: 'left', name: 'osioł', voice: 'donkey' },
+    { emoji: '🐑', motion: 'glide', faces: 'left', name: 'owca', voice: 'sheep' },
+    { emoji: '🦅', motion: 'rise', name: 'orzeł' },
+  ],
+  P: { emoji: '🐶', motion: 'glide', name: 'pies', voice: 'dog' },
+  R: { emoji: '🦈', motion: 'glide', faces: 'left', name: 'rekin' },
+  S: { emoji: '🐘', motion: 'glide', faces: 'left', name: 'słoń', voice: 'elephant' },
+  T: { emoji: '🐯', motion: 'glide', name: 'tygrys' },
+  U: { emoji: '🦉', motion: 'rise', name: 'uszatka', voice: 'owl' },
+  W: [
+    { emoji: '🐺', motion: 'glide', name: 'wilk', voice: 'wolf' },
+    { emoji: '🐍', motion: 'glide', faces: 'left', name: 'wąż', voice: 'snake' },
+  ],
+  Z: { emoji: '🦓', motion: 'glide', faces: 'left', name: 'zebra', voice: 'donkey' },
 }
 
 /** @type {Theme} */
@@ -124,8 +177,7 @@ const ANIMALS = {
   emoji: '🐶',
   titleEmoji: ['🐶', '🐱'],
   creatures: Object.values(ANIMALS_EN),
-  // A Polish map (P is pies...) goes here as `pl`; until then Polish uses the English one.
-  letters: { en: ANIMALS_EN },
+  letters: { en: ANIMALS_EN, pl: ANIMALS_PL },
   digit: { emoji: '🐾', motion: 'fall' },
   burst: { emoji: '🦋', motion: 'rise' },
   letterFill: '#ff9f43',
@@ -162,23 +214,43 @@ export function saveTheme(theme, storage = globalThis.localStorage) {
   }
 }
 
+/** The theme's letter map for a language (English when the language has none). */
+function lettersFor(theme, lang) {
+  return theme.letters?.[lang] ?? theme.letters?.en
+}
+
 /**
- * The same letter always brings the same creature within a theme, so kids can learn
- * "B is the dolphin". Digits bring the theme's star. In a theme with `letters`, a letter
- * brings its own creature in the current language (D is the dog). A letter missing from
- * the map counts as its base letter (Ż is the zebra in English; a Polish map can give Ż
- * its own animal), and other letters (Ł in English, Cyrillic...) fall back to the stable pick.
- * @param {string} char an upper-case character from printableChar()
+ * All creatures a theme can show in a language (taps on the screen pick from these).
  * @param {Theme} theme
  * @param {string} [lang]
  */
-export function creatureForChar(char, theme, lang = 'en') {
+export function creaturesFor(theme, lang = 'en') {
+  const letters = lettersFor(theme, lang)
+  return letters ? Object.values(letters).flat() : theme.creatures
+}
+
+/**
+ * The same letter always brings the same creature within a theme, so kids can learn
+ * "B is the dolphin". Digits bring the theme's star. In a theme with `letters`, a letter
+ * brings its own creature in the current language (D is the dog), or a random one of its
+ * creatures when it has several (K is kot, koń or krowa). A letter missing from the map
+ * counts as its base letter (Ż is the zebra), and other letters (Ł in English, Cyrillic...)
+ * fall back to a stable pick from the language's creatures.
+ * @param {string} char an upper-case character from printableChar()
+ * @param {Theme} theme
+ * @param {string} [lang]
+ * @param {() => number} [random]
+ * @returns {Creature}
+ */
+export function creatureForChar(char, theme, lang = 'en', random = Math.random) {
   if (/^\p{N}$/u.test(char)) return theme.digit
-  const letters = theme.letters?.[lang] ?? theme.letters?.en
+  const letters = lettersFor(theme, lang)
   const own = letters?.[char] ?? letters?.[char.normalize('NFD')[0]]
+  if (Array.isArray(own)) return own[Math.floor(random() * own.length)]
   if (own) return own
+  const pool = creaturesFor(theme, lang)
   const code = char.codePointAt(0) ?? 0
-  return theme.creatures[code % theme.creatures.length]
+  return pool[code % pool.length]
 }
 
 /**
