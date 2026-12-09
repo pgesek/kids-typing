@@ -10,6 +10,9 @@ and the letter shows up big on the screen.
     Q is the quacking duck) and most of them make their real sound (the dog barks, the cat meows). Sunny meadow;
     digits bring paw prints 🐾, Space makes butterflies 🦋. Accented letters count as their base letter (Ż is the zebra).
 - Letters bring creatures: within a theme the same letter always brings the same one.
+- English or Polish: the EN/PL picker next to the theme switches every text on the page (remembered in
+  the browser; the first visit follows the browser's language). The animals still follow the English
+  alphabet in Polish until a Polish animal list is added.
 - Backspace deletes, Enter clears the line.
 - Tapping or clicking the screen also adds creatures (phones/tablets).
 - 🔊 mutes the sound (remembered in the browser); ⛶ goes full screen.
@@ -32,6 +35,10 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 ## Code
 
 - `src/themes.js`: theme data (creatures, colours, sound) and letter → creature mapping (unit-tested).
+  The animal theme has one letter map per language (`letters.en`; add `letters.pl` for Polish animals).
+- `src/i18n.js`: UI texts in English and Polish, `t(lang, key)`, language detection and storage
+  (unit-tested). Static texts in `index.html` are marked with `data-i18n`, `data-i18n-label` (aria-label +
+  title) and `data-i18n-title`; add a language by adding it to `LANGUAGES` and `MESSAGES`.
 - `src/scenes.js`: the scenery drawn behind the creatures, one function per theme.
 - `src/sprites.js`: movement, lifetime and limits of the creatures (pure logic, unit-tested).
 - `src/audio.js`: generated sounds, recorded animal voices (at most 3 at once) and the mute setting.
@@ -41,7 +48,8 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 - `src/main.js`: canvas drawing, keyboard and touch input, theme dropdown, full screen.
 - `tests/`: Vitest tests for the pure logic.
 
-To add a theme: add an entry to `THEMES` in `src/themes.js` and a scene in `src/scenes.js`
+To add a theme: add an entry to `THEMES` in `src/themes.js` (and its name as `theme.<id>` in every language
+in `src/i18n.js`) and a scene in `src/scenes.js`
 (plus CSS colour variables under `[data-theme='<id>']` in `src/style.css`).
 
 ## Full screen and keyboard lock

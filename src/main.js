@@ -9,6 +9,7 @@ import {
   spriteLook,
   updateSprites,
 } from './sprites.js'
+import { LANGUAGES, loadLanguage, saveLanguage, t } from './i18n.js'
 import { THEMES, creatureForChar, loadTheme, saveTheme, shouldMirror, themeById } from './themes.js'
 import { VOICE_URLS } from './voices.js'
 
@@ -18,7 +19,7 @@ const MAX_TYPED = 40
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph', 'Fn'])
 // Keys a grown-up may still need: full screen and dev tools.
 const PASSTHROUGH_KEYS = new Set(['F11', 'F12'])
-// Keys that operate the theme dropdown when it has keyboard focus.
+// Keys that operate a dropdown (theme, language) when it has keyboard focus.
 const SELECT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', 'Escape'])
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'))
@@ -27,23 +28,28 @@ const typedEl = /** @type {HTMLElement} */ (document.getElementById('typed'))
 const startEl = /** @type {HTMLElement} */ (document.getElementById('start'))
 const titleEl = /** @type {HTMLElement} */ (document.getElementById('title'))
 const themeSelect = /** @type {HTMLSelectElement} */ (document.getElementById('theme'))
+const langSelect = /** @type {HTMLSelectElement} */ (document.getElementById('lang'))
+const pickers = [themeSelect, langSelect]
 const muteBtn = /** @type {HTMLButtonElement} */ (document.getElementById('mute'))
 const fullscreenBtn = /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen'))
 const playBtn = /** @type {HTMLButtonElement} */ (document.getElementById('play'))
 const themeColorMeta = /** @type {HTMLMetaElement} */ (document.querySelector('meta[name="theme-color"]'))
+const descriptionMeta = /** @type {HTMLMetaElement} */ (document.querySelector('meta[name="description"]'))
 
 const audio = createAudio()
 const repeatOk = createRepeatLimiter(150)
 const screen = { width: 0, height: 0 }
 
 let theme = loadTheme()
+let lang = loadLanguage()
 let scene = createScene(theme.id, screen)
 let sprites = []
 /** @type {{ char: string, age: number } | null} */
 let bigLetter = null
 let typed = ''
-// True while the theme dropdown has focus from a click/tap (not from Tab).
-let selectFocusedByPointer = false
+// The dropdown that has focus from a click/tap (not from Tab), if any.
+/** @type {HTMLSelectElement | null} */
+let pointerFocusedPicker = null
 
 // ---------- layout and theme ----------
 
@@ -63,13 +69,43 @@ function applyTheme(next) {
   theme = next
   document.documentElement.dataset.theme = theme.id
   themeColorMeta.content = theme.themeColor
-  titleEl.textContent = theme.title
+  renderTitle()
   themeSelect.value = theme.id
   // Download the animal sounds only once a theme needs them.
   if (theme.creatures.some((c) => c.voice)) audio.preloadVoices(VOICE_URLS)
   // Start the new world clean; the typed line stays.
   sprites = []
   bigLetter = null
+}
+
+function renderTitle() {
+  const [left, right] = theme.titleEmoji
+  titleEl.textContent = `${left} ${t(lang, 'title')} ${right}`
+}
+
+/** Puts every text on the page in the current language. */
+function applyLanguage() {
+  document.documentElement.lang = lang
+  document.title = t(lang, 'pageTitle')
+  descriptionMeta.content = t(lang, 'pageDescription')
+  langSelect.value = lang
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = t(lang, el.getAttribute('data-i18n'))
+  }
+  // Icon-only controls and the pickers: name for screen readers plus a hover tooltip.
+  for (const el of document.querySelectorAll('[data-i18n-label]')) {
+    const text = t(lang, el.getAttribute('data-i18n-label'))
+    el.setAttribute('aria-label', text)
+    if (el.hasAttribute('title')) el.setAttribute('title', text)
+  }
+  for (const el of document.querySelectorAll('[data-i18n-title]')) {
+    el.setAttribute('title', t(lang, el.getAttribute('data-i18n-title')))
+  }
+  for (const option of themeSelect.options) {
+    option.text = `${themeById(option.value).emoji} ${t(lang, `theme.${option.value}`)}`
+  }
+  renderTitle()
+  renderMuteButton()
 }
 
 // ---------- spawning ----------
@@ -127,10 +163,10 @@ function onKeyDown(e) {
   const focused = e.target instanceof HTMLElement && e.target.matches(':focus-visible')
   if (e.key === 'Tab') return
   if (focused && e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return
-  if (e.target === themeSelect) {
+  if (e.target instanceof HTMLSelectElement && pickers.includes(e.target)) {
     // Opened with the mouse and closed without picking: give the keys back to the game,
-    // otherwise a kid mashing the arrow keys would keep switching themes.
-    if (selectFocusedByPointer) themeSelect.blur()
+    // otherwise a kid mashing the arrow keys would keep switching themes or languages.
+    if (pointerFocusedPicker === e.target) e.target.blur()
     else if (focused && SELECT_KEYS.has(e.key)) return
   }
   e.preventDefault()
@@ -143,7 +179,7 @@ function onKeyDown(e) {
   const char = printableChar(e.key)
   if (char) {
     const { x, y } = randomSpot()
-    const creature = creatureForChar(char, theme)
+    const creature = creatureForChar(char, theme, lang)
     spawn(creature, x, y)
     announce(creature, char)
     bigLetter = { char, age: 0 }
@@ -191,7 +227,7 @@ function toggleFullscreen() {
 function renderMuteButton() {
   const muted = audio.isMuted()
   muteBtn.textContent = muted ? '🔇' : '🔊'
-  muteBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound')
+  muteBtn.setAttribute('aria-label', t(lang, muted ? 'unmuteSound' : 'muteSound'))
 }
 
 // ---------- drawing ----------
@@ -255,7 +291,12 @@ function frame(now) {
 
 // ---------- start ----------
 
-for (const t of THEMES) themeSelect.add(new Option(t.label, t.id))
+for (const th of THEMES) themeSelect.add(new Option(th.emoji, th.id)) // texts: applyLanguage()
+for (const l of LANGUAGES) {
+  const option = new Option(l.short, l.id)
+  option.title = l.name
+  langSelect.add(option)
+}
 themeSelect.addEventListener('change', () => {
   const next = themeById(themeSelect.value)
   saveTheme(next)
@@ -263,12 +304,20 @@ themeSelect.addEventListener('change', () => {
   // Give the keys back to the game (otherwise arrow keys would keep switching themes).
   themeSelect.blur()
 })
-themeSelect.addEventListener('pointerdown', () => {
-  selectFocusedByPointer = true
+langSelect.addEventListener('change', () => {
+  lang = langSelect.value
+  saveLanguage(lang)
+  applyLanguage()
+  langSelect.blur()
 })
-themeSelect.addEventListener('blur', () => {
-  selectFocusedByPointer = false
-})
+for (const picker of pickers) {
+  picker.addEventListener('pointerdown', () => {
+    pointerFocusedPicker = picker
+  })
+  picker.addEventListener('blur', () => {
+    if (pointerFocusedPicker === picker) pointerFocusedPicker = null
+  })
+}
 
 window.addEventListener('resize', resize)
 window.addEventListener('keydown', onKeyDown)
@@ -300,5 +349,5 @@ document.addEventListener('fullscreenchange', () => {
 
 resize()
 applyTheme(theme)
-renderMuteButton()
+applyLanguage()
 requestAnimationFrame(frame)

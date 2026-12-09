@@ -103,12 +103,30 @@ body {
   pointer-events: auto;
 }
 
+.pickers,
 .controls {
   display: flex;
   gap: 8px;
 }
 
+/* On narrow phones only the theme name gets squeezed (ellipsis); the rest keeps its size. */
+.pickers {
+  min-width: 0;
+}
+
+.controls,
+.controls button,
+#lang {
+  flex-shrink: 0;
+}
+
 #theme {
+  text-overflow: ellipsis;
+}
+
+
+#theme,
+#lang {
   height: 48px;
   min-width: 0;
   padding: 0 14px;
@@ -121,11 +139,14 @@ body {
 }
 
 #theme:hover,
-#theme:focus-visible {
+#theme:focus-visible,
+#lang:hover,
+#lang:focus-visible {
   background: var(--control-bg-hover);
 }
 
-#theme option {
+#theme option,
+#lang option {
   background: var(--bg);
   color: #fff;
 }
@@ -198,4 +219,13 @@ body {
   font-size: 14px;
   color: inherit;
   opacity: 0.6;
+}
+
+/* Narrow phones: tighter pickers so the theme name stays readable. */
+@media (max-width: 360px) {
+  #theme,
+  #lang {
+    padding: 0 8px;
+    font-size: 17px;
+  }
 }

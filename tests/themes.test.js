@@ -31,8 +31,8 @@ describe('THEMES', () => {
   })
 
   it.each(THEMES)('$id has everything the game needs', (theme) => {
-    expect(theme.label).toBeTruthy()
-    expect(theme.title).toBeTruthy()
+    expect(theme.emoji).toBeTruthy()
+    expect(theme.titleEmoji).toHaveLength(2)
     expect(theme.creatures.length).toBeGreaterThanOrEqual(8)
     for (const c of [...theme.creatures, theme.digit, theme.burst]) {
       expect(MOTIONS).toContain(c.motion)
@@ -62,10 +62,10 @@ describe('animals theme', () => {
   const animals = themeById('animals')
 
   it('gives every letter its own animal, whose name starts with that letter', () => {
-    expect(Object.keys(animals.letters)).toEqual(ALPHABET)
+    expect(Object.keys(animals.letters.en)).toEqual(ALPHABET)
     for (const letter of ALPHABET) {
-      const animal = creatureForChar(letter, animals)
-      expect(animal).toBe(animals.letters[letter])
+      const animal = creatureForChar(letter, animals, 'en')
+      expect(animal).toBe(animals.letters.en[letter])
       // Q is the quacking duck: there is no well-known Q animal emoji.
       expect(animal.name?.[0].toUpperCase()).toBe(letter)
     }
@@ -83,6 +83,22 @@ describe('animals theme', () => {
     expect(creatureForChar('Ż', animals).name).toBe('zebra')
     expect(creatureForChar('Ś', animals).name).toBe('sheep')
     expect(creatureForChar('Ą', animals).name).toBe('alligator')
+  })
+
+  it('Polish uses the English animals until it has its own map', () => {
+    for (const letter of [...ALPHABET, 'Ż', 'Ł']) {
+      expect(creatureForChar(letter, animals, 'pl')).toBe(creatureForChar(letter, animals, 'en'))
+    }
+  })
+
+  it("a language's own map wins, including its own accented letters", () => {
+    const pies = { emoji: '🐶', motion: 'glide', name: 'pies' }
+    const zaba = { emoji: '🐸', motion: 'glide', name: 'żaba' }
+    const theme = { ...animals, letters: { ...animals.letters, pl: { P: pies, Ż: zaba } } }
+    expect(creatureForChar('P', theme, 'pl')).toBe(pies)
+    expect(creatureForChar('Ż', theme, 'pl')).toBe(zaba)
+    expect(creatureForChar('P', theme, 'en').name).toBe('pig')
+    expect(creatureForChar('Ż', theme, 'en').name).toBe('zebra')
   })
 
   it('letters without a base letter still bring a stable animal', () => {

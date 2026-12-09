@@ -9,24 +9,27 @@
     <title>Kids Typing</title>
   </head>
   <body>
-    <canvas id="scene" aria-label="Pictures that appear when you type"></canvas>
+    <canvas id="scene" aria-label="Pictures that appear when you type" data-i18n-label="scene"></canvas>
 
     <div id="typed" aria-live="polite"></div>
 
     <div class="topbar">
-      <select id="theme" aria-label="Theme" title="Theme"></select>
+      <div class="pickers">
+        <select id="theme" aria-label="Theme" title="Theme" data-i18n-label="theme"></select>
+        <select id="lang" aria-label="Language" title="Language" data-i18n-label="language"></select>
+      </div>
       <div class="controls">
-        <button id="mute" type="button" aria-label="Mute sound" title="Sound on/off">🔊</button>
-        <button id="fullscreen" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+        <button id="mute" type="button" aria-label="Mute sound" title="Sound on/off" data-i18n-title="soundOnOff">🔊</button>
+        <button id="fullscreen" type="button" aria-label="Full screen" title="Full screen" data-i18n-label="fullScreen">⛶</button>
       </div>
     </div>
 
     <div id="start" class="overlay">
       <div class="card">
         <h1 id="title">🐠 Let's type! 🐟</h1>
-        <button id="play" type="button">▶ Play</button>
-        <p>or just press any key</p>
-        <a class="credits" href="sound-credits.txt" target="_blank" rel="noopener">Sound credits</a>
+        <button id="play" type="button" data-i18n="play">▶ Play</button>
+        <p data-i18n="hint">or just press any key</p>
+        <a class="credits" href="sound-credits.txt" target="_blank" rel="noopener" data-i18n="soundCredits">Sound credits</a>
       </div>
     </div>
 

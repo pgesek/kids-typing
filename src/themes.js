@@ -11,10 +11,10 @@
  *   voice: a recorded sound in src/sounds/<voice>.mp3, played when the creature appears.
  * @typedef {{
  *   id: string,
- *   label: string,
- *   title: string,
+ *   emoji: string,
+ *   titleEmoji: [string, string],
  *   creatures: Creature[],
- *   letters?: Record<string, Creature>,
+ *   letters?: Record<string, Record<string, Creature>>,
  *   digit: Creature,
  *   burst: Creature,
  *   letterFill: string,
@@ -22,14 +22,17 @@
  *   themeColor: string,
  *   sound: { wave: OscillatorType, bend: number },
  * }} Theme
- *   letters: when set, each letter A–Z brings its own creature (A is for alligator...).
+ *   The theme's name and the start title are translated (i18n.js: 'theme.<id>', 'title');
+ *   emoji/titleEmoji decorate them.
+ *   letters: per language, each letter brings its own creature (en: A is for alligator...).
+ *   Languages without their own map use the English one.
  */
 
 /** @type {Theme} */
 const OCEAN = {
   id: 'ocean',
-  label: '🐠 Ocean',
-  title: "🐠 Let's type! 🐟",
+  emoji: '🐠',
+  titleEmoji: ['🐠', '🐟'],
   creatures: [
     { emoji: '🐟', motion: 'glide', faces: 'left' },
     { emoji: '🐠', motion: 'glide', faces: 'left' },
@@ -56,8 +59,8 @@ const OCEAN = {
 /** @type {Theme} */
 const SPACE = {
   id: 'space',
-  label: '🚀 Space',
-  title: "🚀 Let's type! 🪐",
+  emoji: '🚀',
+  titleEmoji: ['🚀', '🪐'],
   creatures: [
     { emoji: '🚀', motion: 'rise' },
     { emoji: '🛸', motion: 'glide' },
@@ -86,7 +89,7 @@ const SPACE = {
 // public/sound-credits.txt); animals without a recording get the theme's generated sound.
 // faces: checked on Noto Color Emoji; animal heads (🐶 🐱 🦁...) look at the viewer.
 /** @type {Record<string, Creature>} */
-const ANIMAL_LETTERS = {
+const ANIMALS_EN = {
   A: { emoji: '🐊', motion: 'glide', faces: 'left', name: 'alligator' },
   B: { emoji: '🐝', motion: 'glide', faces: 'left', name: 'bee', voice: 'bee' },
   C: { emoji: '🐱', motion: 'glide', name: 'cat', voice: 'cat' },
@@ -118,10 +121,11 @@ const ANIMAL_LETTERS = {
 /** @type {Theme} */
 const ANIMALS = {
   id: 'animals',
-  label: '🐶 Animals',
-  title: "🐶 Let's type! 🐱",
-  creatures: Object.values(ANIMAL_LETTERS),
-  letters: ANIMAL_LETTERS,
+  emoji: '🐶',
+  titleEmoji: ['🐶', '🐱'],
+  creatures: Object.values(ANIMALS_EN),
+  // A Polish map (P is pies...) goes here as `pl`; until then Polish uses the English one.
+  letters: { en: ANIMALS_EN },
   digit: { emoji: '🐾', motion: 'fall' },
   burst: { emoji: '🦋', motion: 'rise' },
   letterFill: '#ff9f43',
@@ -161,14 +165,17 @@ export function saveTheme(theme, storage = globalThis.localStorage) {
 /**
  * The same letter always brings the same creature within a theme, so kids can learn
  * "B is the dolphin". Digits bring the theme's star. In a theme with `letters`, a letter
- * brings its own creature (D is the dog); accented letters count as their base letter
- * (Ż is the zebra) and other letters (Ł, Cyrillic...) fall back to the stable pick.
+ * brings its own creature in the current language (D is the dog). A letter missing from
+ * the map counts as its base letter (Ż is the zebra in English; a Polish map can give Ż
+ * its own animal), and other letters (Ł in English, Cyrillic...) fall back to the stable pick.
  * @param {string} char an upper-case character from printableChar()
  * @param {Theme} theme
+ * @param {string} [lang]
  */
-export function creatureForChar(char, theme) {
+export function creatureForChar(char, theme, lang = 'en') {
   if (/^\p{N}$/u.test(char)) return theme.digit
-  const own = theme.letters?.[char.normalize('NFD')[0]]
+  const letters = theme.letters?.[lang] ?? theme.letters?.en
+  const own = letters?.[char] ?? letters?.[char.normalize('NFD')[0]]
   if (own) return own
   const code = char.codePointAt(0) ?? 0
   return theme.creatures[code % theme.creatures.length]
