@@ -9,7 +9,9 @@ export const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Em
  * @returns {Scene}
  */
 export function createScene(themeId, screen) {
-  return themeId === 'space' ? spaceScene(screen) : oceanScene(screen)
+  if (themeId === 'space') return spaceScene(screen)
+  if (themeId === 'animals') return meadowScene(screen)
+  return oceanScene(screen)
 }
 
 const rand = (min, max) => min + Math.random() * (max - min)
@@ -77,6 +79,106 @@ function oceanScene(screen) {
         ctx.beginPath()
         ctx.arc(b.x + Math.sin(t * 2 + b.phase) * 4, b.y, b.r, 0, Math.PI * 2)
         ctx.stroke()
+      }
+    },
+  }
+}
+
+// ---------- animals: sunny sky with drifting clouds, green hills, flowers and trees ----------
+
+function meadowScene(screen) {
+  const { width: w, height: h } = screen
+  const unit = Math.min(w, h)
+  const hillY = h * 0.7 // top of the far hills
+  const groundY = h * 0.82 // top of the near meadow
+  const sun = { x: w * 0.86, y: h * 0.14, r: unit * 0.07 }
+  const newCloud = (anywhere) => ({
+    x: anywhere ? rand(0, w) : -unit * 0.3,
+    y: rand(h * 0.06, h * 0.4),
+    s: unit * rand(0.05, 0.09),
+    speed: rand(6, 16),
+  })
+  const clouds = Array.from({ length: Math.max(3, Math.round(w / 350)) }, () => newCloud(true))
+  const count = Math.max(5, Math.round(w / 120))
+  const decor = Array.from({ length: count }, (_, i) => ({
+    emoji: i % 4 === 1 ? '🌳' : i % 4 === 3 ? '🌷' : '🌼',
+    x: ((i + 0.5) / count) * w + rand(-20, 20),
+    y: groundY + (h - groundY) * rand(0.2, 0.45),
+    size: unit * (i % 4 === 1 ? rand(0.12, 0.16) : rand(0.05, 0.07)),
+    phase: rand(0, Math.PI * 2),
+  }))
+  // Trees stand behind the flowers.
+  decor.sort((a, b) => b.size - a.size)
+
+  function cloud(ctx, c) {
+    ctx.beginPath()
+    ctx.arc(c.x, c.y, c.s, 0, Math.PI * 2)
+    ctx.arc(c.x + c.s * 1.1, c.y - c.s * 0.4, c.s * 1.2, 0, Math.PI * 2)
+    ctx.arc(c.x + c.s * 2.3, c.y, c.s * 0.95, 0, Math.PI * 2)
+    ctx.rect(c.x, c.y, c.s * 2.3, c.s * 0.9)
+    ctx.fill()
+  }
+
+  function hill(ctx, top, amp, len, shift, color) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0, h)
+    for (let x = 0; x < w; x += 20) ctx.lineTo(x, top + Math.sin(x / len + shift) * amp)
+    ctx.lineTo(w, top + Math.sin(w / len + shift) * amp)
+    ctx.lineTo(w, h)
+    ctx.closePath()
+    ctx.fill()
+  }
+
+  return {
+    update(dt) {
+      for (let i = 0; i < clouds.length; i++) {
+        clouds[i].x += clouds[i].speed * dt
+        if (clouds[i].x > w + clouds[i].s) clouds[i] = newCloud(false)
+      }
+    },
+    draw(ctx, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY)
+      sky.addColorStop(0, '#5bb8f0')
+      sky.addColorStop(1, '#c9ecff')
+      ctx.fillStyle = sky
+      ctx.fillRect(0, 0, w, h)
+
+      // Sun with slowly turning rays.
+      ctx.save()
+      ctx.translate(sun.x, sun.y)
+      ctx.rotate(t * 0.15)
+      ctx.strokeStyle = 'rgb(255 214 64 / 0.8)'
+      ctx.lineWidth = sun.r * 0.18
+      ctx.lineCap = 'round'
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6)
+        ctx.beginPath()
+        ctx.moveTo(sun.r * 1.3, 0)
+        ctx.lineTo(sun.r * 1.7, 0)
+        ctx.stroke()
+      }
+      ctx.fillStyle = '#ffd83d'
+      ctx.beginPath()
+      ctx.arc(0, 0, sun.r, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+
+      ctx.fillStyle = 'rgb(255 255 255 / 0.9)'
+      for (const c of clouds) cloud(ctx, c)
+
+      hill(ctx, hillY, h * 0.04, 140, 1, '#8fd46a')
+      hill(ctx, groundY, h * 0.02, 90, 0, '#5fb548')
+
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      for (const d of decor) {
+        ctx.save()
+        ctx.translate(d.x, d.y)
+        ctx.rotate(Math.sin(t * 1.5 + d.phase) * 0.05)
+        ctx.font = `${d.size}px ${EMOJI_FONT}`
+        ctx.fillText(d.emoji, 0, 0)
+        ctx.restore()
       }
     },
   }

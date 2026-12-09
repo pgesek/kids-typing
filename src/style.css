@@ -5,6 +5,8 @@
   --accent: #ffcc33;
   --accent-shadow: #c99a12;
   --accent-ink: #0b3d6b;
+  --control-bg: rgb(255 255 255 / 0.2);
+  --control-bg-hover: rgb(255 255 255 / 0.35);
   color-scheme: dark;
 }
 
@@ -14,6 +16,17 @@
   --accent: #7ee0ff;
   --accent-shadow: #3b8fb0;
   --accent-ink: #1a0f45;
+}
+
+[data-theme='animals'] {
+  --bg: #7cc8f0;
+  --overlay: rgb(20 60 30 / 0.5);
+  --accent: #ff9f43;
+  --accent-shadow: #c46a12;
+  --accent-ink: #4a2408;
+  /* The sky is light: white-on-white controls would disappear, so darken them. */
+  --control-bg: rgb(10 60 100 / 0.4);
+  --control-bg-hover: rgb(10 60 100 / 0.6);
 }
 
 * {
@@ -101,7 +114,7 @@ body {
   padding: 0 14px;
   border: 0;
   border-radius: 24px;
-  background: rgb(255 255 255 / 0.2);
+  background: var(--control-bg);
   color: #fff;
   font: 700 20px var(--kid-font);
   cursor: pointer;
@@ -109,7 +122,7 @@ body {
 
 #theme:hover,
 #theme:focus-visible {
-  background: rgb(255 255 255 / 0.35);
+  background: var(--control-bg-hover);
 }
 
 #theme option {
@@ -122,7 +135,7 @@ body {
   height: 48px;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.2);
+  background: var(--control-bg);
   color: #fff;
   font-size: 24px;
   line-height: 1;
@@ -131,7 +144,7 @@ body {
 
 .controls button:hover,
 .controls button:focus-visible {
-  background: rgb(255 255 255 / 0.35);
+  background: var(--control-bg-hover);
 }
 
 .overlay {
@@ -176,4 +189,13 @@ body {
   margin: 1em 0 0;
   font-size: clamp(18px, 4vmin, 28px);
   opacity: 0.85;
+}
+
+/* Licence attribution for the recorded animal sounds: small, out of the kids' way. */
+.card .credits {
+  display: inline-block;
+  margin-top: 2em;
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.6;
 }

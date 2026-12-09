@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_THEME,
@@ -24,8 +25,8 @@ function memoryStorage(initial = {}) {
 }
 
 describe('THEMES', () => {
-  it('has ocean first (the default) and space second', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['ocean', 'space'])
+  it('has ocean first (the default), then space and animals', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['ocean', 'space', 'animals'])
     expect(DEFAULT_THEME.id).toBe('ocean')
   })
 
@@ -46,8 +47,48 @@ describe('THEMES', () => {
   })
 
   it('themes do not share creatures', () => {
-    const [ocean, space] = THEMES.map((t) => new Set(t.creatures.map((c) => c.emoji)))
-    expect([...ocean].filter((e) => space.has(e))).toEqual([])
+    const all = THEMES.flatMap((t) => t.creatures.map((c) => c.emoji))
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it.each(THEMES)('$id: every voice has a sound file', (theme) => {
+    for (const c of theme.creatures) {
+      if (c.voice) expect(existsSync(new URL(`../src/sounds/${c.voice}.mp3`, import.meta.url))).toBe(true)
+    }
+  })
+})
+
+describe('animals theme', () => {
+  const animals = themeById('animals')
+
+  it('gives every letter its own animal, whose name starts with that letter', () => {
+    expect(Object.keys(animals.letters)).toEqual(ALPHABET)
+    for (const letter of ALPHABET) {
+      const animal = creatureForChar(letter, animals)
+      expect(animal).toBe(animals.letters[letter])
+      // Q is the quacking duck: there is no well-known Q animal emoji.
+      expect(animal.name?.[0].toUpperCase()).toBe(letter)
+    }
+    expect(creatureForChar('D', animals).name).toBe('dog')
+    expect(creatureForChar('C', animals).name).toBe('cat')
+  })
+
+  it('most animals make their own sound', () => {
+    const voiced = animals.creatures.filter((c) => c.voice)
+    expect(voiced.length).toBeGreaterThanOrEqual(18)
+    expect(creatureForChar('D', animals).voice).toBe('dog')
+  })
+
+  it('accented letters bring the animal of their base letter', () => {
+    expect(creatureForChar('Ż', animals).name).toBe('zebra')
+    expect(creatureForChar('Ś', animals).name).toBe('sheep')
+    expect(creatureForChar('Ą', animals).name).toBe('alligator')
+  })
+
+  it('letters without a base letter still bring a stable animal', () => {
+    expect(animals.creatures).toContain(creatureForChar('Ł', animals))
+    expect(creatureForChar('Ł', animals)).toBe(creatureForChar('Ł', animals))
+    expect(animals.creatures).toContain(creatureForChar('Ж', animals))
   })
 })
 

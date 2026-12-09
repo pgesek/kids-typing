@@ -10,6 +10,7 @@ import {
   updateSprites,
 } from './sprites.js'
 import { THEMES, creatureForChar, loadTheme, saveTheme, shouldMirror, themeById } from './themes.js'
+import { VOICE_URLS } from './voices.js'
 
 const LETTER_FONT = getComputedStyle(document.documentElement).getPropertyValue('--kid-font')
 const LETTER_LIFE = 1.2 // seconds the big letter stays on screen
@@ -64,6 +65,8 @@ function applyTheme(next) {
   themeColorMeta.content = theme.themeColor
   titleEl.textContent = theme.title
   themeSelect.value = theme.id
+  // Download the animal sounds only once a theme needs them.
+  if (theme.creatures.some((c) => c.voice)) audio.preloadVoices(VOICE_URLS)
   // Start the new world clean; the typed line stays.
   sprites = []
   bigLetter = null
@@ -82,7 +85,12 @@ function spawn(creature, x, y) {
   sprites = addSprite(sprites, createSprite(creature, x, y, screen))
 }
 
-/** Bubbles in the ocean, sparkles in space. */
+/** The creature's own sound (the dog barks), or the theme's bloop for this character. */
+function announce(creature, char) {
+  if (!audio.playVoice(creature.voice)) audio.playChar(char, theme.sound)
+}
+
+/** Bubbles in the ocean, sparkles in space, butterflies on the meadow. */
 function burst(x, y, count = 6) {
   for (let i = 0; i < count; i++) {
     spawn(theme.burst, x + (Math.random() - 0.5) * 80, y + (Math.random() - 0.5) * 40)
@@ -135,8 +143,9 @@ function onKeyDown(e) {
   const char = printableChar(e.key)
   if (char) {
     const { x, y } = randomSpot()
-    spawn(creatureForChar(char, theme), x, y)
-    audio.playChar(char, theme.sound)
+    const creature = creatureForChar(char, theme)
+    spawn(creature, x, y)
+    announce(creature, char)
     bigLetter = { char, age: 0 }
     typed = (typed + char).slice(-MAX_TYPED)
   } else if (e.key === ' ') {
@@ -161,7 +170,7 @@ function onPointerDown(e) {
   audio.unlock()
   const creature = theme.creatures[Math.floor(Math.random() * theme.creatures.length)]
   spawn(creature, e.clientX, e.clientY)
-  audio.playChar(creature.emoji, theme.sound)
+  announce(creature, creature.emoji)
 }
 
 async function enterFullscreen() {

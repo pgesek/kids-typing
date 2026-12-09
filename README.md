@@ -1,18 +1,22 @@
-# Kids Typing 🐠🚀
+# Kids Typing 🐠🚀🐶
 
 A typing toy for small kids. Every key press makes a creature pop up with a sound,
 and the letter shows up big on the screen.
 
-- Two themes, picked from the dropdown at the top left (remembered in the browser):
+- Three themes, picked from the dropdown at the top left (remembered in the browser):
   - 🐠 **Ocean**: fish, octopus, crabs, sandy floor with seaweed; digits bring ⭐, Space makes bubbles 🫧.
   - 🚀 **Space**: rockets, UFOs, aliens, planets, an astronaut, a moon surface; digits bring 🌟, Space makes sparkles ✨.
+  - 🐶 **Animals**: every letter brings an animal whose name starts with it (A alligator, B bee, C cat, D dog...;
+    Q is the quacking duck) and most of them make their real sound (the dog barks, the cat meows). Sunny meadow;
+    digits bring paw prints 🐾, Space makes butterflies 🦋. Accented letters count as their base letter (Ż is the zebra).
 - Letters bring creatures: within a theme the same letter always brings the same one.
 - Backspace deletes, Enter clears the line.
 - Tapping or clicking the screen also adds creatures (phones/tablets).
 - 🔊 mutes the sound (remembered in the browser); ⛶ goes full screen.
 
 Plain JavaScript with [Vite](https://vite.dev/), HTML Canvas 2D and the Web Audio API. No framework,
-no backend, no image or sound files (creatures are emoji, sounds are generated).
+no backend, no image files (creatures are emoji). Sounds are generated, except the animal voices: 19 short
+MP3s (~280 kB in total, downloaded only when the animal theme is used).
 
 ## Run
 
@@ -30,7 +34,10 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 - `src/themes.js`: theme data (creatures, colours, sound) and letter → creature mapping (unit-tested).
 - `src/scenes.js`: the scenery drawn behind the creatures, one function per theme.
 - `src/sprites.js`: movement, lifetime and limits of the creatures (pure logic, unit-tested).
-- `src/audio.js`: generated sounds and the mute setting.
+- `src/audio.js`: generated sounds, recorded animal voices (at most 3 at once) and the mute setting.
+- `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain, two
+  CC BY that need the attribution) are in `public/sound-credits.txt`, linked from the start screen.
+  `scripts/make-sounds.sh` downloads the originals and rebuilds the MP3s (cut, fades, -16 LUFS).
 - `src/main.js`: canvas drawing, keyboard and touch input, theme dropdown, full screen.
 - `tests/`: Vitest tests for the pure logic.
 
