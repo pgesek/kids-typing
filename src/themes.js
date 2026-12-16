@@ -31,12 +31,14 @@ import { ELVES } from './elves.js'
  *   letterStroke: string,
  *   themeColor: string,
  *   sound: { wave: OscillatorType, bend: number },
+ *   music?: string[],
  * }} Theme
  *   The theme's name and the start title are translated (i18n.js: 'theme.<id>', 'title');
  *   emoji/titleEmoji decorate them.
  *   letters: per language, each letter brings its own creature (en: A is for alligator...),
  *   or one of several picked at random (pl: K is kot, koń or krowa).
  *   Languages without their own map use the English one.
+ *   music: background music, track names in src/music/ (music.js), played in a loop.
  */
 
 /** @type {Theme} */
@@ -222,6 +224,8 @@ const CHRISTMAS = {
   letterStroke: '#ffffff',
   themeColor: '#0b1640',
   sound: { wave: 'sine', bend: 1.25 }, // bright little bell
+  // Kevin MacLeod's carols (CC BY 4.0, credited in public/sound-credits.txt).
+  music: ['jingle-bells', 'we-wish-you', 'oh-christmas-tree', 'up-on-a-housetop'],
 }
 
 /** Themes in dropdown order; the first one is the default. */

@@ -1,5 +1,5 @@
-﻿Kids Typing - animal sound credits
-==================================
+﻿Kids Typing - sound and music credits
+=====================================
 
 The animal sounds are short excerpts of the recordings below: cut, faded in/out,
 loudness-matched and converted to MP3 (see scripts/make-sounds.sh; the cat and
@@ -58,5 +58,16 @@ Creative Commons Attribution (attribution required)
                CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons
                https://commons.wikimedia.org/wiki/File:Bear_growl.ogg
                Excerpt (0-2.2 s), faded and loudness-normalised.
+
+Music (Elf on the Shelf theme)
+------------------------------
+By Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Converted to mono MP3 and loudness-normalised
+(see scripts/make-music.sh); otherwise unchanged.
+  jingle-bells       "Jingle Bells" Kevin MacLeod (incompetech.com)
+  we-wish-you        "We Wish you a Merry Christmas" Kevin MacLeod (incompetech.com)
+  oh-christmas-tree  "Oh, Christmas Tree" Kevin MacLeod (incompetech.com)
+  up-on-a-housetop   "Up on a Housetop" Kevin MacLeod (incompetech.com)
+  Source: https://incompetech.com/music/royalty-free/music.html
 
 Animals without a recording play the game's generated sound.

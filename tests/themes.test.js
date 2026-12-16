@@ -148,6 +148,14 @@ describe('elves theme', () => {
     expect(elves.creatures.filter(isElf)).toHaveLength(ELVES.length)
   })
 
+  it('plays Christmas music, and only this theme has music', () => {
+    expect(elves.music?.length).toBeGreaterThanOrEqual(3)
+    for (const name of elves.music) {
+      expect(existsSync(new URL(`../src/music/${name}.mp3`, import.meta.url))).toBe(true)
+    }
+    expect(THEMES.filter((t) => t.music).map((t) => t.id)).toEqual(['elves'])
+  })
+
   it('mostly brings elves, plus Santa and the snowman', () => {
     const letters = ALPHABET.map((c) => creatureForChar(c, elves))
     expect(letters.filter(isElf).length).toBeGreaterThanOrEqual(18)

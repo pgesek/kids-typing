@@ -14,6 +14,8 @@ and the letter shows up big on the screen.
   - 🧝 **Elf on the Shelf**: mostly Christmas elves (drawn, sitting like on a shelf; 19 of the 26 letters
     bring one of ten elves), plus Santa 🎅, Mrs Claus 🤶, a snowman ⛄, a reindeer 🦌, a tree 🎄 and a sled 🛷.
     Snowy night with twinkling lights and falling snow; digits bring presents 🎁, Space makes snowflakes ❄️.
+    Christmas carols play in the background (Kevin MacLeod, CC BY 4.0); ♫ in the top bar turns them
+    off (remembered), 🔊 silences everything.
 - Letters bring creatures: within a theme the same letter brings the same one (or one of a few, in Polish animals).
 - English or Polish: the EN/PL picker next to the theme switches every text on the page (remembered in
   the browser; the first visit follows the browser's language).
@@ -52,6 +54,9 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 - `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain / Pixabay, three
   CC BY that need the attribution) are in `public/sound-credits.txt`, linked from the start screen.
   `scripts/make-sounds.sh` downloads the originals and rebuilds the MP3s (cut, fades, -16 LUFS).
+- `src/music.js`, `src/music/`: background music (the elf theme's carols, ~4 MB, streamed one track at a
+  time and only in that theme). `scripts/make-music.sh` downloads and rebuilds them; credits in
+  `public/sound-credits.txt`.
 - `src/main.js`: canvas drawing, keyboard and touch input, theme dropdown, full screen.
 - `tests/`: Vitest tests for the pure logic.
 

@@ -20,6 +20,7 @@ import {
   shouldMirror,
   themeById,
 } from './themes.js'
+import { MUSIC_URLS } from './music.js'
 import { VOICE_URLS } from './voices.js'
 
 const LETTER_FONT = getComputedStyle(document.documentElement).getPropertyValue('--kid-font')
@@ -40,6 +41,7 @@ const themeSelect = /** @type {HTMLSelectElement} */ (document.getElementById('t
 const langSelect = /** @type {HTMLSelectElement} */ (document.getElementById('lang'))
 const pickers = [themeSelect, langSelect]
 const muteBtn = /** @type {HTMLButtonElement} */ (document.getElementById('mute'))
+const musicBtn = /** @type {HTMLButtonElement} */ (document.getElementById('music'))
 const fullscreenBtn = /** @type {HTMLButtonElement} */ (document.getElementById('fullscreen'))
 const playBtn = /** @type {HTMLButtonElement} */ (document.getElementById('play'))
 const themeColorMeta = /** @type {HTMLMetaElement} */ (document.querySelector('meta[name="theme-color"]'))
@@ -83,6 +85,9 @@ function applyTheme(next) {
   // Download the animal sounds only once a theme needs them.
   if (theme.creatures.some((c) => c.voice)) audio.preloadVoices(VOICE_URLS)
   preloadArt(theme.creatures.flatMap((c) => (c.art ? [c.art] : [])))
+  // Christmas carols in the elf theme; silence elsewhere. Starts with the first key press.
+  audio.setMusic((theme.music ?? []).flatMap((name) => MUSIC_URLS[name] ?? []))
+  musicBtn.hidden = !theme.music
   // Start the new world clean; the typed line stays.
   sprites = []
   bigLetter = null
@@ -116,6 +121,7 @@ function applyLanguage() {
   }
   renderTitle()
   renderMuteButton()
+  renderMusicButton()
 }
 
 // ---------- spawning ----------
@@ -241,6 +247,12 @@ function renderMuteButton() {
   muteBtn.setAttribute('aria-label', t(lang, muted ? 'unmuteSound' : 'muteSound'))
 }
 
+function renderMusicButton() {
+  const on = audio.isMusicOn()
+  musicBtn.classList.toggle('off', !on)
+  musicBtn.setAttribute('aria-label', t(lang, on ? 'musicOff' : 'musicOn'))
+}
+
 // ---------- drawing ----------
 
 function drawSprites() {
@@ -344,7 +356,7 @@ startEl.addEventListener('pointerdown', (e) => {
   if (e.target === startEl) hideStart()
 })
 // A clicked button keeps focus; drop it so Space/Enter from kids don't press it again.
-for (const btn of [playBtn, muteBtn, fullscreenBtn]) {
+for (const btn of [playBtn, muteBtn, musicBtn, fullscreenBtn]) {
   btn.addEventListener('click', () => btn.blur())
 }
 playBtn.addEventListener('click', () => {
@@ -352,6 +364,12 @@ playBtn.addEventListener('click', () => {
   audio.unlock()
   enterFullscreen()
 })
+musicBtn.addEventListener('click', () => {
+  audio.unlock()
+  audio.toggleMusic()
+  renderMusicButton()
+})
+document.addEventListener('visibilitychange', () => audio.setPageHidden(document.hidden))
 muteBtn.addEventListener('click', () => {
   audio.toggleMute()
   renderMuteButton()

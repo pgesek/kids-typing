@@ -179,6 +179,33 @@ body {
   background: var(--control-bg-hover);
 }
 
+.controls button[hidden] {
+  display: none;
+}
+
+#music {
+  font-family: system-ui, sans-serif;
+  font-size: 28px;
+}
+
+/* Music turned off: the note is faded and crossed out (there is no "no music" emoji). */
+#music.off {
+  position: relative;
+  opacity: 0.6;
+}
+
+#music.off::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+  transform: rotate(-45deg);
+}
+
 .overlay {
   position: fixed;
   inset: 0;

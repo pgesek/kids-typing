@@ -1,9 +1,13 @@
-// Short "bloop" sounds generated with the Web Audio API, plus recorded animal voices
-// (small MP3 files, fetched only when the animal theme is used).
+// Short "bloop" sounds generated with the Web Audio API, recorded animal voices
+// (small MP3 files, fetched only when the animal theme is used) and background music
+// (streamed, only in themes that have it).
 
 // C major pentatonic over two octaves: any sequence of these sounds pleasant.
 const NOTES = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880]
 const MUTE_KEY = 'kids-typing:muted'
+const MUSIC_KEY = 'kids-typing:music'
+// Background music stays well below the typing sounds.
+export const MUSIC_VOLUME = 0.25
 // Kids mash keys: at most this many recordings play at once, the oldest is cut off.
 export const MAX_VOICES = 3
 const VOICE_VOLUME = 0.8
@@ -16,7 +20,12 @@ export function noteForChar(char) {
   return NOTES[code % NOTES.length]
 }
 
-export function createAudio(storage = globalThis.localStorage) {
+/**
+ * @param {Storage | undefined} [storage]
+ * @param {{ createMediaElement?: () => HTMLAudioElement, random?: () => number }} [options]
+ */
+export function createAudio(storage = globalThis.localStorage, options = {}) {
+  const { createMediaElement = () => new Audio(), random = Math.random } = options
   /** @type {AudioContext | null} */
   let ctx = null
   let muted = storage?.getItem(MUTE_KEY) === '1'
@@ -127,12 +136,89 @@ export function createAudio(storage = globalThis.localStorage) {
     return true
   }
 
+  // ---------- background music ----------
+
+  let musicOn = storage?.getItem(MUSIC_KEY) !== '0'
+  let unlocked = false // browsers only play audio after a user gesture
+  let pageHidden = false
+  /** @type {string[]} the current theme's tracks (URLs) */
+  let tracks = []
+  let trackIndex = 0
+  /** @type {HTMLAudioElement | null} created on first play, so nothing downloads before that */
+  let player = null
+
+  function createPlayer(ac) {
+    const el = createMediaElement()
+    el.preload = 'auto'
+    // Through Web Audio when possible: iOS ignores the element's own volume.
+    try {
+      const gain = ac.createGain()
+      gain.gain.value = MUSIC_VOLUME
+      ac.createMediaElementSource(el).connect(gain).connect(ac.destination)
+    } catch {
+      el.volume = MUSIC_VOLUME
+    }
+    el.addEventListener('ended', () => {
+      trackIndex = (trackIndex + 1) % tracks.length
+      el.src = tracks[trackIndex]
+      syncMusic()
+    })
+    return el
+  }
+
+  function syncMusic() {
+    const play = tracks.length > 0 && musicOn && !muted && unlocked && !pageHidden
+    if (!play) {
+      player?.pause()
+      return
+    }
+    const ac = ensureContext()
+    if (!ac) return
+    if (!player) player = createPlayer(ac)
+    if (!player.src) player.src = tracks[trackIndex]
+    player.play()?.catch?.(() => {}) // blocked or interrupted: the next sync tries again
+  }
+
   return {
-    /** Call from a user gesture: starts audio and decodes the voices registered so far. */
+    /** Call from a user gesture: starts audio, decodes the voices registered so far, starts music. */
     unlock() {
       const ac = ensureContext()
       if (ac) for (const name of voiceUrls.keys()) decode(name, ac)
+      unlocked = Boolean(ac)
+      syncMusic()
       return ac
+    },
+    /**
+     * Sets the background music: a playlist that loops, starting at a random track.
+     * An empty list stops the music. The same list again keeps the current track playing.
+     * @param {string[]} urls
+     */
+    setMusic(urls) {
+      if (urls.length === tracks.length && urls.every((u, i) => u === tracks[i])) return
+      tracks = [...urls]
+      trackIndex = Math.floor(random() * tracks.length) || 0
+      if (player) {
+        player.pause()
+        player.removeAttribute('src')
+      }
+      syncMusic()
+    },
+    /** Pauses the music while the tab is hidden (browsers would keep playing it). */
+    setPageHidden(hidden) {
+      pageHidden = hidden
+      syncMusic()
+    },
+    isMusicOn: () => musicOn,
+    isMusicPlaying: () => Boolean(player && !player.paused),
+    toggleMusic() {
+      musicOn = !musicOn
+      try {
+        storage?.setItem(MUSIC_KEY, musicOn ? '1' : '0')
+      } catch {
+        // Not saved; the setting still applies for this visit.
+      }
+      syncMusic()
+      return musicOn
     },
     /**
      * Registers recorded voices and starts downloading them (decoding waits for unlock).
@@ -156,6 +242,7 @@ export function createAudio(storage = globalThis.localStorage) {
         playing = []
       }
       storage?.setItem(MUTE_KEY, muted ? '1' : '0')
+      syncMusic()
       return muted
     },
   }
