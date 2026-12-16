@@ -7,6 +7,7 @@
   --accent-ink: #0b3d6b;
   --control-bg: rgb(255 255 255 / 0.2);
   --control-bg-hover: rgb(255 255 255 / 0.35);
+  --typed-bg: rgb(255 255 255 / 0.18);
   color-scheme: dark;
 }
 
@@ -27,6 +28,16 @@
   /* The sky is light: white-on-white controls would disappear, so darken them. */
   --control-bg: rgb(10 60 100 / 0.4);
   --control-bg-hover: rgb(10 60 100 / 0.6);
+}
+
+[data-theme='elves'] {
+  --bg: #0b1640;
+  --overlay: rgb(8 16 50 / 0.6);
+  --accent: #e63946;
+  --accent-shadow: #9d0208;
+  --accent-ink: #ffffff;
+  /* The typed line sits on white snow: give it a dark backing. */
+  --typed-bg: rgb(11 22 64 / 0.6);
 }
 
 * {
@@ -65,7 +76,7 @@ body {
   max-width: calc(100% - 32px);
   padding: 0.2em 0.6em;
   border-radius: 0.6em;
-  background: rgb(255 255 255 / 0.18);
+  background: var(--typed-bg);
   font-size: clamp(24px, 6vmin, 56px);
   font-weight: 800;
   letter-spacing: 0.08em;

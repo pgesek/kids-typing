@@ -1,4 +1,5 @@
 import './style.css'
+import { artImage, preloadArt } from './art.js'
 import { createAudio } from './audio.js'
 import { EMOJI_FONT, createScene } from './scenes.js'
 import {
@@ -81,6 +82,7 @@ function applyTheme(next) {
   themeSelect.value = theme.id
   // Download the animal sounds only once a theme needs them.
   if (theme.creatures.some((c) => c.voice)) audio.preloadVoices(VOICE_URLS)
+  preloadArt(theme.creatures.flatMap((c) => (c.art ? [c.art] : [])))
   // Start the new world clean; the typed line stays.
   sprites = []
   bigLetter = null
@@ -252,8 +254,15 @@ function drawSprites() {
     ctx.translate(s.x, s.y)
     ctx.rotate(s.rotation)
     ctx.scale(shouldMirror(s.creature, s.vx) ? -scale : scale, scale)
-    ctx.font = `${s.size}px ${EMOJI_FONT}`
-    ctx.fillText(s.emoji, 0, 0)
+    const art = s.creature.art ? artImage(s.creature.art) : null
+    if (art) {
+      // A bit taller than an emoji of the same size: the elves are tall and thin.
+      const h = s.size * 1.5
+      ctx.drawImage(art.image, (-h * art.aspect) / 2, -h / 2, h * art.aspect, h)
+    } else {
+      ctx.font = `${s.size}px ${EMOJI_FONT}`
+      ctx.fillText(s.emoji, 0, 0)
+    }
     ctx.restore()
   }
 }

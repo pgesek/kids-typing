@@ -1,9 +1,9 @@
-# Kids Typing 🐠🚀🐶
+# Kids Typing 🐠🚀🐶🧝
 
 A typing toy for small kids. Every key press makes a creature pop up with a sound,
 and the letter shows up big on the screen.
 
-- Three themes, picked from the dropdown at the top left (remembered in the browser):
+- Four themes, picked from the dropdown at the top left (remembered in the browser):
   - 🐠 **Ocean**: fish, octopus, crabs, sandy floor with seaweed; digits bring ⭐, Space makes bubbles 🫧.
   - 🚀 **Space**: rockets, UFOs, aliens, planets, an astronaut, a moon surface; digits bring 🌟, Space makes sparkles ✨.
   - 🐶 **Animals**: every letter brings an animal whose name starts with it in the chosen language (English:
@@ -11,6 +11,9 @@ and the letter shows up big on the screen.
     letter has several animals one is picked at random: K is kot, koń or krowa) and most of them make their real
     sound (the dog barks, the cat meows). Sunny meadow; digits bring paw prints 🐾, Space makes butterflies 🦋.
     Accented letters without their own animal count as their base letter (Ż is the zebra).
+  - 🧝 **Elf on the Shelf**: mostly Christmas elves (drawn, sitting like on a shelf; 19 of the 26 letters
+    bring one of ten elves), plus Santa 🎅, Mrs Claus 🤶, a snowman ⛄, a reindeer 🦌, a tree 🎄 and a sled 🛷.
+    Snowy night with twinkling lights and falling snow; digits bring presents 🎁, Space makes snowflakes ❄️.
 - Letters bring creatures: within a theme the same letter brings the same one (or one of a few, in Polish animals).
 - English or Polish: the EN/PL picker next to the theme switches every text on the page (remembered in
   the browser; the first visit follows the browser's language).
@@ -19,7 +22,7 @@ and the letter shows up big on the screen.
 - 🔊 mutes the sound (remembered in the browser); ⛶ goes full screen.
 
 Plain JavaScript with [Vite](https://vite.dev/), HTML Canvas 2D and the Web Audio API. No framework,
-no backend, no image files (creatures are emoji). Sounds are generated, except the animal voices: 25 short
+no backend, no image files (creatures are emoji, except the elves: SVG built in `src/elves.js`). Sounds are generated, except the animal voices: 25 short
 MP3s (~370 kB in total, downloaded only when the animal theme is used).
 
 ## Run
@@ -40,6 +43,9 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 - `src/i18n.js`: UI texts in English and Polish, `t(lang, key)`, language detection and storage
   (unit-tested). Static texts in `index.html` are marked with `data-i18n`, `data-i18n-label` (aria-label +
   title) and `data-i18n-title`; add a language by adding it to `LANGUAGES` and `MESSAGES`.
+- `src/elves.js`: the elf pictures (SVG markup from a few colour/hair/stocking options, unit-tested);
+  `src/art.js` turns them into images. A creature with `art` is drawn as that picture, its emoji stands in
+  while the picture loads.
 - `src/scenes.js`: the scenery drawn behind the creatures, one function per theme.
 - `src/sprites.js`: movement, lifetime and limits of the creatures (pure logic, unit-tested).
 - `src/audio.js`: generated sounds, recorded animal voices (at most 3 at once) and the mute setting.

@@ -1,14 +1,24 @@
 // Theme data: which sprites appear, how they move and how the sound feels.
 // Pure data + helpers (no DOM, no canvas), unit-tested. Scenery drawing lives in scenes.js.
 
+import { ELVES } from './elves.js'
+
 /**
  * @typedef {'glide' | 'rise' | 'fall'} Motion
  *   glide: move sideways with a gentle wave; rise: drift up; fall: drift down while spinning
- * @typedef {{ emoji: string, motion: Motion, faces?: 'left' | 'right', name?: string, voice?: string }} Creature
+ * @typedef {{
+ *   emoji: string,
+ *   motion: Motion,
+ *   faces?: 'left' | 'right',
+ *   name?: string,
+ *   voice?: string,
+ *   art?: string,
+ * }} Creature
  *   faces: which way the emoji looks, so gliders can be mirrored to face where they go.
  *   Leave it out for emoji that look fine either way.
  *   name: what the creature is called (the animal theme's letter → animal mapping).
  *   voice: a recorded sound in src/sounds/<voice>.mp3, played when the creature appears.
+ *   art: a drawn picture (art.js) shown instead of the emoji; the emoji stands in while it loads.
  * @typedef {{
  *   id: string,
  *   emoji: string,
@@ -186,8 +196,36 @@ const ANIMALS = {
   sound: { wave: 'triangle', bend: 1.3 }, // soft "boing" for animals without a recording
 }
 
+// Elf on the Shelf: mostly elves (drawn in elves.js, all sitting like on a shelf), plus Santa,
+// Mrs Claus and friends. Letters map to creatures by character code (creatureForChar), so with
+// the elves first, 19 of the 26 letters A-Z bring an elf.
+/** @type {Motion[]} */
+const ELF_MOTIONS = ['glide', 'glide', 'rise', 'glide', 'fall', 'glide', 'glide', 'rise', 'glide', 'fall']
+
+/** @type {Theme} */
+const CHRISTMAS = {
+  id: 'elves',
+  emoji: '🧝',
+  titleEmoji: ['🎄', '🎅'],
+  creatures: [
+    ...ELVES.map((elf, i) => ({ emoji: '🧝', art: elf.id, motion: ELF_MOTIONS[i % ELF_MOTIONS.length] })),
+    { emoji: '🎅', motion: 'glide' },
+    { emoji: '🤶', motion: 'glide' },
+    { emoji: '⛄', motion: 'glide' },
+    { emoji: '🦌', motion: 'glide', faces: 'left' },
+    { emoji: '🎄', motion: 'rise' },
+    { emoji: '🛷', motion: 'glide', faces: 'right' }, // 🦌 and 🛷 checked on Noto
+  ],
+  digit: { emoji: '🎁', motion: 'fall' },
+  burst: { emoji: '❄️', motion: 'fall' },
+  letterFill: '#e63946',
+  letterStroke: '#ffffff',
+  themeColor: '#0b1640',
+  sound: { wave: 'sine', bend: 1.25 }, // bright little bell
+}
+
 /** Themes in dropdown order; the first one is the default. */
-export const THEMES = [OCEAN, SPACE, ANIMALS]
+export const THEMES = [OCEAN, SPACE, ANIMALS, CHRISTMAS]
 export const DEFAULT_THEME = OCEAN
 
 const THEME_KEY = 'kids-typing:theme'

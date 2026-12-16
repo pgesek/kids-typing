@@ -10,9 +10,12 @@ import {
   shouldMirror,
   themeById,
 } from '../src/themes.js'
+import { ELVES } from '../src/elves.js'
 
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 const MOTIONS = ['glide', 'rise', 'fall']
+/** What a creature looks like: its drawn picture, else its emoji. */
+const look = (c) => c.art ?? c.emoji
 
 function memoryStorage(initial = {}) {
   const data = { ...initial }
@@ -26,8 +29,8 @@ function memoryStorage(initial = {}) {
 }
 
 describe('THEMES', () => {
-  it('has ocean first (the default), then space and animals', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['ocean', 'space', 'animals'])
+  it('has ocean first (the default), then space, animals and elves', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['ocean', 'space', 'animals', 'elves'])
     expect(DEFAULT_THEME.id).toBe('ocean')
   })
 
@@ -49,7 +52,7 @@ describe('THEMES', () => {
 
   // (The Polish animals may repeat ocean creatures: 🐬 delfin, 🦈 rekin are Paweł's picks.)
   it('themes do not share creatures', () => {
-    const all = THEMES.flatMap((t) => t.creatures.map((c) => c.emoji))
+    const all = THEMES.flatMap((t) => t.creatures.map(look))
     expect(new Set(all).size).toBe(all.length)
   })
 
@@ -135,6 +138,27 @@ describe('animals theme', () => {
   })
 })
 
+describe('elves theme', () => {
+  const elves = themeById('elves')
+  const isElf = (c) => Boolean(c.art?.startsWith('elf-'))
+
+  it('every elf picture exists', () => {
+    const ids = new Set(ELVES.map((e) => e.id))
+    for (const c of elves.creatures.filter((c) => c.art)) expect(ids.has(c.art)).toBe(true)
+    expect(elves.creatures.filter(isElf)).toHaveLength(ELVES.length)
+  })
+
+  it('mostly brings elves, plus Santa and the snowman', () => {
+    const letters = ALPHABET.map((c) => creatureForChar(c, elves))
+    expect(letters.filter(isElf).length).toBeGreaterThanOrEqual(18)
+    const emoji = elves.creatures.map((c) => c.emoji)
+    expect(emoji).toContain('🎅')
+    expect(emoji).toContain('⛄')
+    // Polish letters too (Ł, Ż...), and taps pick from the same pool.
+    expect(creaturesFor(elves, 'pl')).toEqual(elves.creatures)
+  })
+})
+
 describe('creatureForChar', () => {
   it.each(THEMES)('$id: same letter, same creature, from this theme', (theme) => {
     expect(creatureForChar('B', theme)).toBe(creatureForChar('B', theme))
@@ -147,7 +171,7 @@ describe('creatureForChar', () => {
   })
 
   it.each(THEMES)('$id: the alphabet uses every creature', (theme) => {
-    const used = new Set(ALPHABET.map((c) => creatureForChar(c, theme).emoji))
+    const used = new Set(ALPHABET.map((c) => look(creatureForChar(c, theme))))
     expect(used.size).toBe(theme.creatures.length)
   })
 })

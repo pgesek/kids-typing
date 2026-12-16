@@ -11,6 +11,7 @@ export const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Em
 export function createScene(themeId, screen) {
   if (themeId === 'space') return spaceScene(screen)
   if (themeId === 'animals') return meadowScene(screen)
+  if (themeId === 'elves') return winterScene(screen)
   return oceanScene(screen)
 }
 
@@ -179,6 +180,125 @@ function meadowScene(screen) {
         ctx.font = `${d.size}px ${EMOJI_FONT}`
         ctx.fillText(d.emoji, 0, 0)
         ctx.restore()
+      }
+    },
+  }
+}
+
+// ---------- elves: snowy night, a string of twinkling lights, Christmas trees, falling snow ----------
+
+const BULB_COLORS = ['#ff4d4d', '#ffd23f', '#3ddc84', '#4dabff', '#ff8fd1']
+
+function winterScene(screen) {
+  const { width: w, height: h } = screen
+  const unit = Math.min(w, h)
+  const hillY = h * 0.74
+  const groundY = h * 0.84
+  const moon = { x: w * 0.85, y: h * 0.2, r: unit * 0.06 }
+  // The light string hangs in swags below the top bar; bulbs sit along it.
+  const swag = Math.max(160, w / 5)
+  const lightsTop = Math.max(64, h * 0.08)
+  const sag = Math.min(30, h * 0.04)
+  const wireY = (x) => lightsTop + Math.abs(Math.sin((x / swag) * Math.PI)) * sag
+  const bulbs = Array.from({ length: Math.ceil(w / 36) + 1 }, (_, i) => ({
+    x: i * 36 + 18,
+    color: BULB_COLORS[i % BULB_COLORS.length],
+    phase: rand(0, Math.PI * 2),
+  }))
+  const newFlake = (anywhere) => ({
+    x: rand(0, w),
+    y: anywhere ? rand(0, h) : -5,
+    r: rand(1, 3.2),
+    speed: rand(18, 50),
+    phase: rand(0, Math.PI * 2),
+  })
+  const flakes = Array.from({ length: Math.round((w * h) / 9000) }, () => newFlake(true))
+  const count = Math.max(4, Math.round(w / 160))
+  const decor = Array.from({ length: count }, (_, i) => ({
+    emoji: i % 5 === 2 ? '🎁' : '🎄',
+    x: ((i + 0.5) / count) * w + rand(-25, 25),
+    y: groundY + (h - groundY) * rand(0.15, 0.4),
+    size: unit * (i % 5 === 2 ? rand(0.05, 0.065) : rand(0.1, 0.15)),
+  }))
+  decor.sort((a, b) => b.size - a.size)
+
+  function snowHill(ctx, top, amp, len, shift, color) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0, h)
+    for (let x = 0; x < w; x += 20) ctx.lineTo(x, top + Math.sin(x / len + shift) * amp)
+    ctx.lineTo(w, top + Math.sin(w / len + shift) * amp)
+    ctx.lineTo(w, h)
+    ctx.closePath()
+    ctx.fill()
+  }
+
+  return {
+    update(dt) {
+      for (let i = 0; i < flakes.length; i++) {
+        flakes[i].y += flakes[i].speed * dt
+        if (flakes[i].y > h + 5) flakes[i] = newFlake(false)
+      }
+    },
+    draw(ctx, t) {
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY)
+      sky.addColorStop(0, '#0b1640')
+      sky.addColorStop(0.7, '#23367a')
+      sky.addColorStop(1, '#4a5fa8')
+      ctx.fillStyle = sky
+      ctx.fillRect(0, 0, w, h)
+
+      const glow = ctx.createRadialGradient(moon.x, moon.y, moon.r * 0.8, moon.x, moon.y, moon.r * 3)
+      glow.addColorStop(0, 'rgb(255 248 220 / 0.35)')
+      glow.addColorStop(1, 'rgb(255 248 220 / 0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(moon.x - moon.r * 3, moon.y - moon.r * 3, moon.r * 6, moon.r * 6)
+      ctx.fillStyle = '#fdf6d8'
+      ctx.beginPath()
+      ctx.arc(moon.x, moon.y, moon.r, 0, Math.PI * 2)
+      ctx.fill()
+
+      snowHill(ctx, hillY, h * 0.035, 150, 2, '#c9d8f0')
+      snowHill(ctx, groundY, h * 0.02, 100, 0, '#f4f8ff')
+
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      for (const d of decor) {
+        ctx.font = `${d.size}px ${EMOJI_FONT}`
+        ctx.fillText(d.emoji, d.x, d.y)
+      }
+
+      ctx.fillStyle = '#ffffff'
+      for (const f of flakes) {
+        ctx.globalAlpha = 0.85
+        ctx.beginPath()
+        ctx.arc(f.x + Math.sin(t * 1.3 + f.phase) * 10, f.y, f.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+
+      // String of lights.
+      ctx.strokeStyle = '#1c3b23'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(0, wireY(0))
+      for (let x = 8; x <= w + 8; x += 8) ctx.lineTo(x, wireY(x))
+      ctx.stroke()
+      for (const b of bulbs) {
+        const y = wireY(b.x)
+        const on = 0.55 + 0.45 * Math.sin(t * 2.5 + b.phase)
+        ctx.globalAlpha = 0.35 * on
+        ctx.fillStyle = b.color
+        ctx.beginPath()
+        ctx.arc(b.x, y + 9, 11, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 0.5 + 0.5 * on
+        ctx.beginPath()
+        ctx.ellipse(b.x, y + 9, 4.5, 7, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.fillStyle = '#2e4d35'
+        ctx.fillRect(b.x - 2.5, y - 1, 5, 4)
       }
     },
   }

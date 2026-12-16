@@ -12,7 +12,8 @@ export const DEFAULT_LANG = 'en'
 export const MESSAGES = {
   en: {
     pageTitle: 'Kids Typing',
-    pageDescription: 'A typing toy for kids: press keys, watch sea creatures, rockets or animals appear.',
+    pageDescription:
+      'A typing toy for kids: press keys, watch sea creatures, rockets, animals or Christmas elves appear.',
     title: "Let's type!",
     play: '▶ Play',
     hint: 'or just press any key',
@@ -27,11 +28,12 @@ export const MESSAGES = {
     'theme.ocean': 'Ocean',
     'theme.space': 'Space',
     'theme.animals': 'Animals',
+    'theme.elves': 'Elf on the Shelf',
   },
   pl: {
     pageTitle: 'Pisanie dla dzieci',
     pageDescription:
-      'Zabawa w pisanie dla dzieci: naciskaj klawisze i patrz, jak pojawiają się morskie stworzenia, rakiety albo zwierzęta.',
+      'Zabawa w pisanie dla dzieci: naciskaj klawisze i patrz, jak pojawiają się morskie stworzenia, rakiety, zwierzęta albo świąteczne elfy.',
     title: 'Piszemy!',
     play: '▶ Graj',
     hint: 'albo po prostu naciśnij dowolny klawisz',
@@ -46,6 +48,7 @@ export const MESSAGES = {
     'theme.ocean': 'Ocean',
     'theme.space': 'Kosmos',
     'theme.animals': 'Zwierzęta',
+    'theme.elves': 'Elf na półce',
   },
 }
 
