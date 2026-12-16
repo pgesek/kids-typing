@@ -23,7 +23,7 @@ and the letter shows up big on the screen.
 
 Plain JavaScript with [Vite](https://vite.dev/), HTML Canvas 2D and the Web Audio API. No framework,
 no backend, no image files (creatures are emoji, except the elves: SVG built in `src/elves.js`). Sounds are generated, except the animal voices: 25 short
-MP3s (~370 kB in total, downloaded only when the animal theme is used).
+MP3s (~500 kB in total, downloaded only when the animal theme is used).
 
 ## Run
 
@@ -49,7 +49,7 @@ Scripts: `lint` (ESLint), `test` (Vitest), `build` (Vite, output in `dist/`).
 - `src/scenes.js`: the scenery drawn behind the creatures, one function per theme.
 - `src/sprites.js`: movement, lifetime and limits of the creatures (pure logic, unit-tested).
 - `src/audio.js`: generated sounds, recorded animal voices (at most 3 at once) and the mute setting.
-- `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain, three
+- `src/voices.js`, `src/sounds/`: the animal recordings. Sources and licences (CC0 / public domain / Pixabay, three
   CC BY that need the attribution) are in `public/sound-credits.txt`, linked from the start screen.
   `scripts/make-sounds.sh` downloads the originals and rebuilds the MP3s (cut, fades, -16 LUFS).
 - `src/main.js`: canvas drawing, keyboard and touch input, theme dropdown, full screen.

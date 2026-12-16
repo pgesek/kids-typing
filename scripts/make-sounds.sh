@@ -31,13 +31,13 @@ done <<LIST
 alligator|$WM/1/1a/Alligatorbellow1.ogg|1.65|2.3|
 bear|$WM/4/4e/Bear_growl.ogg|0.05|2.15|
 bee|$BSB/1000.mp3|1.2|1.4|
-cat|$BSB/1891.mp3|0|1.65|
+# cat: replaced by hand with a Pixabay recording (see public/sound-credits.txt)
 cow|$BSB/2383.mp3|0.5|2.0|
 dog|$BSB/2954.mp3|0.04|0.75|
 donkey|$BSB/1550.mp3|1.9|2.3|
 duck|$BSB/0276.mp3|0.3|1.0|highpass=f=550
 elephant|$WM/4/40/Elephant_voice_-_trumpeting.ogg|0.12|1.3|highpass=f=500
-frog|$BSB/0819.mp3|0|1.25|highpass=f=500
+# frog: replaced by hand with a Pixabay recording (see public/sound-credits.txt)
 goat|$BSB/0279.mp3|0|1.15|
 goose|$WM/a/aa/Geese_Honking_%28loud%29.ogg|0|1.6|
 horse|$BSB/0863.mp3|0|1.6|

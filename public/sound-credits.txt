@@ -2,19 +2,18 @@
 ==================================
 
 The animal sounds are short excerpts of the recordings below: cut, faded in/out,
-loudness-matched and converted to MP3 (see scripts/make-sounds.sh). The unicorn is a
+loudness-matched and converted to MP3 (see scripts/make-sounds.sh; the cat and
+the frog come from Pixabay and were added by hand). The unicorn is a
 horse neigh pitched up with a little echo.
 
-Public domain / CC0 (no attribution required, listed for reference)
--------------------------------------------------------------------
+No attribution required (public domain, CC0, Pixabay Content License; listed for reference)
+--------------------------------------------------------------------------------------------
 BigSoundBank.com, by Joseph Sardin, CC0 1.0 (https://bigsoundbank.com/licenses.html):
   cow          Cow moos #3              https://bigsoundbank.com/cow-moos-3-s2383.html  (also the yak)
   bee          Bumblebee #1             https://bigsoundbank.com/bumblebee-1-s1000.html
-  cat          Meow cat #3              https://bigsoundbank.com/meow-cat-3-s1891.html
   dog          Barking Dog #2           https://bigsoundbank.com/barking-dog-2-s2954.html
   donkey       Donkey, braying #2       https://bigsoundbank.com/donkey-braying-2-s1550.html  (also the zebra)
   duck         Ducks                    https://bigsoundbank.com/ducks-s0276.html
-  frog         One frog                 https://bigsoundbank.com/one-frog-s0819.html
   goat         Bleating Goat #1         https://bigsoundbank.com/bleating-goat-1-s0279.html
   horse        Horse Neighing #3        https://bigsoundbank.com/horse-neighing-3-s0863.html
   mouse        Mouse screams            https://bigsoundbank.com/mouse-screams-s0459.html
@@ -23,6 +22,11 @@ BigSoundBank.com, by Joseph Sardin, CC0 1.0 (https://bigsoundbank.com/licenses.h
   rooster      Rooster Song             https://bigsoundbank.com/song-of-rooster-s0283.html
   sheep        Sheep #1                 https://bigsoundbank.com/sheep-1-s2343.html
   unicorn      Neighing of a Horse #1   https://bigsoundbank.com/neighing-of-a-horse-1-s0284.html
+
+Pixabay, Pixabay Content License (free use, no attribution required,
+https://pixabay.com/service/license-summary/):
+  cat          "Cat Meow" by DRAGON-STUDIO  https://pixabay.com/sound-effects/nature-cat-meow-401729/
+  frog         Frog sound from Pixabay      https://pixabay.com/sound-effects/search/frog/
 
 Wikimedia Commons:
   elephant     "Elephant voice - trumpeting" by தகவலுழவன், CC0 1.0
