@@ -27,6 +27,12 @@ Plain JavaScript with [Vite](https://vite.dev/), HTML Canvas 2D and the Web Audi
 no backend, no image files (creatures are emoji, except the elves: SVG built in `src/elves.js`). Sounds are generated, except the animal voices: 25 short
 MP3s (~500 kB in total, downloaded only when the animal theme is used).
 
+Link previews and search: `index.html` has a static English title, description, Open Graph and Twitter
+card tags (crawlers don't run JS; `tests/share-preview.test.js` keeps them in sync with `src/i18n.js`).
+The preview image is `public/og-image.png` (1200×630 screenshot). `public/robots.txt` and
+`public/sitemap.xml` are for search engines. After deploying, check a preview with
+<https://www.opengraph.xyz/url/https%3A%2F%2Ftyping.gesek.org%2F>.
+
 Visitor stats: [GoatCounter](https://www.goatcounter.com) (cookieless, no IPs stored, so no consent
 banner), dashboard <https://typing-gesekorg.goatcounter.com>. `vite.config.js` adds the tag to the production
 build only; `npm run dev` doesn't count.

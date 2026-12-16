@@ -11,9 +11,9 @@ export const DEFAULT_LANG = 'en'
 
 export const MESSAGES = {
   en: {
-    pageTitle: 'Kids Typing',
+    pageTitle: 'Kids Typing – free typing toy for toddlers',
     pageDescription:
-      'A typing toy for kids: press keys, watch sea creatures, rockets, animals or Christmas elves appear.',
+      'Free typing toy for toddlers and young kids: every key brings a sea creature, rocket, animal or Christmas elf with a sound. No ads, no sign-up.',
     title: "Let's type!",
     play: '▶ Play',
     hint: 'or just press any key',
@@ -34,9 +34,9 @@ export const MESSAGES = {
     'theme.elves': 'Elf on the Shelf',
   },
   pl: {
-    pageTitle: 'Pisanie dla dzieci',
+    pageTitle: 'Pisanie dla dzieci – darmowa zabawa z klawiaturą dla maluchów',
     pageDescription:
-      'Zabawa w pisanie dla dzieci: naciskaj klawisze i patrz, jak pojawiają się morskie stworzenia, rakiety, zwierzęta albo świąteczne elfy.',
+      'Darmowa zabawa z klawiaturą dla maluchów: każdy klawisz przywołuje morskie stworzenie, rakietę, zwierzę albo świątecznego elfa z dźwiękiem. Bez reklam i bez logowania.',
     title: 'Piszemy!',
     play: '▶ Graj',
     hint: 'albo po prostu naciśnij dowolny klawisz',
